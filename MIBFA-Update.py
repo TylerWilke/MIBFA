@@ -157,14 +157,14 @@ with st.expander("📖 How to Use This Tool", expanded=False):
         "8. Click Transaction Analysis (To pull the Transaction Analysis).",
         "9. Save the transaction Analysis and close it.",
         "10. Repeat step 1-9 for the Second Mirror Database.",
-        "11. Upload the Rham W on Rham M to the upload buttons below. (Please ensure the files are closed). This will also not work if the date ranges are not the same for both databases.",
+        "11. Upload the Rham W on Rham M to the upload buttons above. (please ensure the files are closed) This will also not work if the date ranges are not the same for both databases.",
         "12. Click the 'MIBFA - Submission -File' button to download the submission file.",
         "13. Save the file onto your PC.",
         "14. Log onto MIBFA and select the period (month) you would like to upload.",
-        "15. Find the Mibfa Submission file you saved onto your pc and click upload. (Ensure the file is closed).",
+        "15. Find the Mibfa Submission file you saved onto your pc and click upload.(ensure the file is closed).",
         "16. Click save and go into your Mibfa return.",
         "17. Agree Totals and employee count to the summary PDF and database to ensure accuracy.",
-        "18. If not worked; Ensure the ID numbers and the  Date of birth and the employment dates are all in the correct format and are included in the Mibfa Submission file."
+        "18. If not worked, Ensure the ID numbers and Date of birth and employment dates are all in the correct format and are included in the Mibfa Submission file."
     ]
     for step in steps:
         st.markdown(f'<div class="how-to-step">{step}</div>', unsafe_allow_html=True)
@@ -731,7 +731,7 @@ def generate_pdf(df, present_emp_nos, summary_data, report_period, rham_w_a5, rh
     header_style.wordWrap = 'CJK'
     headers = [Paragraph(h, header_style) for h in df_formatted.columns]
     data[0] = headers
-    table = Table(data, colWidths=[50, 60, 40, 50, 60, 60, 60, 60, 60, 60, 60, 60])
+    table = Table(data, colWidths=[80, 60, 40, 50, 60, 60, 60, 60, 60, 60, 60, 60])
     style = TableStyle([
         ('BACKGROUND', (0,0), (-1,0), colors.grey),
         ('TEXTCOLOR', (0,0), (-1,0), colors.whitesmoke),
