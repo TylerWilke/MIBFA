@@ -301,7 +301,7 @@ def apply_excel_styles(df, present_emp_nos, summary_data, report_period, rham_w_
         for col_idx, value in enumerate(row, start=1):
             if headers[col_idx-1] == "Shifts":
                 if row[0] == "Total":
-                    ws.cell(row=row_idx, column=col_idx).value = f"=SUM(C5:C{row_idx-1})"
+                    ws.cell(row=row_idx, column=col_idx).value = f"=SUM(C5:C{last_data_row})"
                 else:
                     ws.cell(row=row_idx, column=col_idx).value = f"=IF(L{row_idx}=0,0,ROUND((D{row_idx}/40*5),0))"
             else:
