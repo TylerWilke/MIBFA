@@ -12,9 +12,7 @@ from reportlab.lib.pagesizes import A4, landscape
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib import colors
-
 st.set_page_config(page_title="MIBFA Report", layout="wide")
-
 # Custom CSS for enhanced cosmetics
 st.markdown("""
 <style>
@@ -130,7 +128,6 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
-
 # Centered Header
 st.markdown("""
 <div class="main-header">
@@ -140,7 +137,6 @@ st.markdown("""
     Automated Report Generation for Payroll Contributions
 </div>
 """, unsafe_allow_html=True)
-
 # How-to Section
 with st.expander("📖 How to Use This Tool", expanded=False):
     st.markdown("""
@@ -168,14 +164,12 @@ with st.expander("📖 How to Use This Tool", expanded=False):
     ]
     for step in steps:
         st.markdown(f'<div class="how-to-step">{step}</div>', unsafe_allow_html=True)
-
 # File uploaders in columns for better layout
 col1, col2 = st.columns(2)
 with col1:
     rham_w_file = st.file_uploader("Upload Rham W Excel file", type=["xlsx"], key="rham_w")
 with col2:
     rham_m_file = st.file_uploader("Upload Rham M Excel file", type=["xlsx"], key="rham_m")
-
 # Define column order for the output
 desired_column_order = [
     "ID Number",
@@ -226,7 +220,6 @@ default_emp_no_order = [
     "A420", "RH334", "RH337", "RH328", "RH327", "RH343", "RH332", "A483", "A529", "A499",
     "RH345", "RH225", "A522", "RH342", "RH344", "RH307"
 ]
-
 def get_columns_in_order(df_columns, column_order, mapping=None):
     selected = []
     used = set()
@@ -253,13 +246,11 @@ def get_columns_in_order(df_columns, column_order, mapping=None):
             else:
                 selected.append(None)
     return selected
-
 def extract_report_period(a5_value):
     match = re.search(r"Report Period: \d{2}-\w{3}-\d{4} to \d{2}-\w{3}-\d{4}", a5_value)
     if match:
         return match.group(0)
     return f"Report Period: {datetime(2025, 10, 1).strftime('%d-%b-%Y')} to {datetime(2025, 10, 31).strftime('%d-%b-%Y')}"
-
 def extract_dob_from_id(id_number):
     """
     Extract Date of Birth (YYYYMMDD) from South African ID number.
@@ -277,7 +268,6 @@ def extract_dob_from_id(id_number):
     except (ValueError, IndexError):
         pass
     return None
-
 def apply_excel_styles(df, present_emp_nos, summary_data, report_period, rham_w_a5, rham_m_a5, emp201_data, total_employees, scheduled_employees, non_scheduled_employees, emp_no_order):
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -295,17 +285,11 @@ def apply_excel_styles(df, present_emp_nos, summary_data, report_period, rham_w_
     # Write headers
     headers = df.columns.tolist()
     ws.append(headers)
-    # Write data with formula for Shifts
+    # Write data
     last_data_row = 4 + len(df) - 1 # Row before Total row
     for row_idx, row in enumerate(df.itertuples(index=False), start=5):
         for col_idx, value in enumerate(row, start=1):
-            if headers[col_idx-1] == "Shifts":
-                if row[0] == "Total":
-                    ws.cell(row=row_idx, column=col_idx).value = f"=SUM(C5:C{last_data_row})"
-                else:
-                    ws.cell(row=row_idx, column=col_idx).value = f"=IF(L{row_idx}=0,0,ROUND((D{row_idx}/40*5),0))"
-            else:
-                ws.cell(row=row_idx, column=col_idx).value = value
+            ws.cell(row=row_idx, column=col_idx).value = value
     # Apply styles
     red_fill = PatternFill(start_color="FF9999", end_color="FF9999", fill_type="solid")
     blue_fill = PatternFill(start_color="9999FF", end_color="9999FF", fill_type="solid")
@@ -481,7 +465,6 @@ def apply_excel_styles(df, present_emp_nos, summary_data, report_period, rham_w_
     wb.save(buffer)
     buffer.seek(0)
     return buffer
-
 def generate_new_template_excel(df_w_renamed, df_m_renamed, report_period, surname_col=None, initials_col=None, employment_date_col=None):
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -604,23 +587,19 @@ def generate_new_template_excel(df_w_renamed, df_m_renamed, report_period, surna
     wb.save(buffer)
     buffer.seek(0)
     return buffer
-
 def generate_pdf(df, present_emp_nos, summary_data, report_period, rham_w_a5, rham_m_a5, emp201_data, total_employees, scheduled_employees, non_scheduled_employees, emp_no_order):
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=landscape(A4))
     styles = getSampleStyleSheet()
     elements = []
-
     # Title
     elements.append(Paragraph("MIBFA - Contributions Summary", styles['Heading1']))
     elements.append(Paragraph(report_period, styles['Heading2']))
     elements.append(Paragraph("(This report has been automatically generated without Human intervention)", styles['Italic']))
     elements.append(Spacer(1, 12))
-
     # Front Page Summary Section
     elements.append(Paragraph("Summary of Totals Payable", styles['Heading3']))
     elements.append(Spacer(1, 6))
-
     # Employee Counts Table
     emp_counts_data = [
         ['Category', 'Count'],
@@ -641,11 +620,9 @@ def generate_pdf(df, present_emp_nos, summary_data, report_period, rham_w_a5, rh
     ]))
     elements.append(emp_counts_table)
     elements.append(Spacer(1, 12))
-
     # Payables Summary Heading
     elements.append(Paragraph("PAYABLES SUMMARY", styles['Heading4']))
     elements.append(Spacer(1, 6))
-
     # MIBFA Payables Table
     mibfa_data = [
         ['Description', 'Amount'],
@@ -669,7 +646,6 @@ def generate_pdf(df, present_emp_nos, summary_data, report_period, rham_w_a5, rh
     ]))
     elements.append(mibfa_table)
     elements.append(Spacer(1, 12))
-
     # GIWUSA Table
     giwusa_data = [
         ['Description', 'Amount'],
@@ -689,7 +665,6 @@ def generate_pdf(df, present_emp_nos, summary_data, report_period, rham_w_a5, rh
     ]))
     elements.append(giwusa_table)
     elements.append(Spacer(1, 12))
-
     # EMP201 Table
     emp201_summary_data = [
         ['Description', 'Amount'],
@@ -714,7 +689,6 @@ def generate_pdf(df, present_emp_nos, summary_data, report_period, rham_w_a5, rh
     elements.append(emp201_table)
     elements.append(Spacer(1, 24))
     elements.append(PageBreak())
-
     # Employee Contributions Table
     elements.append(Paragraph("Employee Contributions", styles['Heading3']))
     # Format data with rounding
@@ -748,7 +722,6 @@ def generate_pdf(df, present_emp_nos, summary_data, report_period, rham_w_a5, rh
     elements.append(table)
     elements.append(Spacer(1, 12))
     elements.append(PageBreak())
-
     # Employee Counts
     elements.append(Paragraph("Employee Counts", styles['Heading3']))
     count_data = [
@@ -770,7 +743,6 @@ def generate_pdf(df, present_emp_nos, summary_data, report_period, rham_w_a5, rh
     elements.append(count_table)
     elements.append(Spacer(1, 12))
     elements.append(PageBreak())
-
     # MIBFA Summary
     elements.append(Paragraph("MIBFA Summary", styles['Heading3']))
     summary_categories = [
@@ -801,27 +773,23 @@ def generate_pdf(df, present_emp_nos, summary_data, report_period, rham_w_a5, rh
         f"{summary_data['total_pension']:.2f}",
         f"{summary_data['total_all']:.2f}"
     ]
-
     # Create Paragraphs for categories to allow wrapping
     wrap_style = styles['Normal']
     wrap_style.fontSize = 9
-    wrap_style.alignment = 0  # Left align
+    wrap_style.alignment = 0 # Left align
     category_paragraphs = [Paragraph(cat, wrap_style) for cat in summary_categories]
-
     # Header row
     header_row = [Paragraph('Category', wrap_style), Paragraph('Amount', wrap_style)]
     header_row[0].fontName = 'Helvetica-Bold'
     header_row[1].fontName = 'Helvetica-Bold'
-
     # Data rows
     data_rows = []
     for i, (cat_para, amt) in enumerate(zip(category_paragraphs, summary_amounts)):
         row = [cat_para, Paragraph(amt, wrap_style)]
-        if i == 4 or i == 7 or i == 10 or i == 11:  # Bold rows for totals
+        if i == 4 or i == 7 or i == 10 or i == 11: # Bold rows for totals
             row[0].fontName = 'Helvetica-Bold'
             row[1].fontName = 'Helvetica-Bold'
         data_rows.append(row)
-
     summary_data_list = [header_row] + data_rows
     summary_table = Table(summary_data_list, colWidths=[650, 150])
     summary_table.setStyle(TableStyle([
@@ -843,7 +811,6 @@ def generate_pdf(df, present_emp_nos, summary_data, report_period, rham_w_a5, rh
     elements.append(summary_table)
     elements.append(Spacer(1, 12))
     elements.append(PageBreak())
-
     # Period Check
     elements.append(Paragraph("Period Check", styles['Heading3']))
     match_check = "Match" if str(rham_w_a5)[-10:] == str(rham_m_a5)[-10:] else "No Match"
@@ -866,7 +833,6 @@ def generate_pdf(df, present_emp_nos, summary_data, report_period, rham_w_a5, rh
     elements.append(period_table)
     elements.append(Spacer(1, 12))
     elements.append(PageBreak())
-
     # EMP201 Summary
     elements.append(Paragraph("EMP201 Summary", styles['Heading3']))
     emp201_data_list = [
@@ -901,7 +867,6 @@ def generate_pdf(df, present_emp_nos, summary_data, report_period, rham_w_a5, rh
     elements.append(emp201_table)
     elements.append(Spacer(1, 12))
     elements.append(PageBreak())
-
     # GIWUSA Total
     elements.append(Paragraph("GIWUSA Total", styles['Heading3']))
     giwusa_data = [
@@ -921,14 +886,12 @@ def generate_pdf(df, present_emp_nos, summary_data, report_period, rham_w_a5, rh
         ('GRID', (0,0), (-1,-1), 1, colors.black)
     ]))
     elements.append(giwusa_table)
-
     doc.build(elements)
     buffer.seek(0)
     return buffer.getvalue()
-
 if rham_w_file and rham_m_file:
     emp_no_order = default_emp_no_order
-   
+  
     try:
         # Save uploaded files to temporary files
         with tempfile.NamedTemporaryFile(delete=False, suffix=".xlsx") as tmp_w:
@@ -941,7 +904,7 @@ if rham_w_file and rham_m_file:
         wb_w = openpyxl.load_workbook(tmp_w_path)
         ws_w = wb_w.active
         rham_w_a5 = ws_w['A5'].value if ws_w['A5'].value else f"Rham Equipment (Pty) Ltd (Monthlies)\nConsolidated Transaction Analysis Report\nDivisions: (31/31) - Branches: (7/7) - Directorates: (11/11) - Pay Points: (3/3)\nReport Period: {datetime(2025, 10, 1).strftime('%d-%b-%Y')} to {datetime(2025, 10, 31).strftime('%d-%b-%Y')}"
-      
+     
         wb_m = openpyxl.load_workbook(tmp_m_path)
         ws_m = wb_m.active
         rham_m_a5 = ws_m['A5'].value if ws_m['A5'].value else f"Rham Equipment (Pty) Ltd (Monthlies)\nConsolidated Transaction Analysis Report\nDivisions: (31/31) - Branches: (7/7) - Directorates: (11/11) - Pay Points: (3/3)\nReport Period: {datetime(2025, 10, 1).strftime('%d-%b-%Y')} to {datetime(2025, 10, 31).strftime('%d-%b-%Y')}"
@@ -1187,7 +1150,6 @@ if rham_w_file and rham_m_file:
         total_employees = len(employee_df[(employee_df["Dispute - Comp Co."].fillna(0) > 0) | (employee_df["Dispute - Emp"].fillna(0) > 0)])
         scheduled_employees = len(employee_df[employee_df["Pension - Comp Co."].fillna(0) > 0])
         non_scheduled_employees = total_employees - scheduled_employees
-
         # Download buttons at the top before employee count
         col_dl1, col_dl2, col_dl3 = st.columns(3)
         with col_dl1:
@@ -1217,7 +1179,6 @@ if rham_w_file and rham_m_file:
                 file_name="MIBFA_Contributions_Extract.pdf",
                 mime="application/pdf"
             )
-
         # Display Employee Counts in a nice box
         st.subheader("Employee Counts")
         col_count1, col_count2, col_count3 = st.columns(3)
@@ -1299,7 +1260,6 @@ if rham_w_file and rham_m_file:
                 os.remove(tmp_m_path)
             except:
                 pass
-
 # Add a footer
 st.markdown("---")
 st.markdown("This is a Automation help tool, All figures need to be recasted back to the main database and retested for accuracy")
